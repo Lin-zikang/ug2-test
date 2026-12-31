@@ -1,6 +1,11 @@
 ﻿{
   "articles": [
     {
+      "title": "“蚂蚁圆柱问题”最优路径判别及解析",
+      "name": "YYF Link & Lin.Zikang",
+      "data": "2026-12-31"
+    },
+    {
       "title": "论内卷",
       "name": "YYF Link",
       "data": "2026-09-06"
@@ -34,11 +39,6 @@
       "title": "传说",
       "name": "YYF Link",
       "data": "2026-06-29"
-    },
-    {
-      "title": "“蚂蚁圆柱问题”最优路径判别及解析",
-      "name": "YYF Link",
-      "data": "2026-06-26"
     },
     {
       "title": "找规律失去意义了？",
