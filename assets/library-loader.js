@@ -3,10 +3,10 @@
 
   // Same-origin, pinned npm releases. No unverified third-party executable fallback.
   const LOCAL = {
-    marked: { url: 'vendor/marked.min.js?v=20270101-r1', integrity: 'sha384-gT8UDpagjnknqugpqHHGraLr6dvDauKhmSzmVXehFLhdrc5VCjooYfU6Tvi9E1R9' },
-    purify: { url: 'vendor/purify.min.js?v=20270101-r1', integrity: 'sha384-yHtod8D4v/CSCd0FWEpU98w8EQ1K35trvRgcKcVv7bvcUR+2ucCDcgCTM/VNKUoU' },
-    katex: { url: 'vendor/katex.min.js?v=20270101-r1', integrity: 'sha384-VVL6UGC6kQ++b9yjM/rz1o3O3gW50Ikpf0jLI0326AjIL9ZJfO6m1jiuXDMkB5he' },
-    katexCss: { url: 'vendor/katex.min.css?v=20270101-r1', integrity: 'sha384-Se7Zxd1Bn8rBN7OauHpSpPwjW3Whv2867nTAvv3RoPfTC/u3d6bPh4dMe9HpXi7g' },
+    marked: { url: 'vendor/marked.min.js?v=20270101-r2', integrity: 'sha384-gT8UDpagjnknqugpqHHGraLr6dvDauKhmSzmVXehFLhdrc5VCjooYfU6Tvi9E1R9' },
+    purify: { url: 'vendor/purify.min.js?v=20270101-r2', integrity: 'sha384-yHtod8D4v/CSCd0FWEpU98w8EQ1K35trvRgcKcVv7bvcUR+2ucCDcgCTM/VNKUoU' },
+    katex: { url: 'vendor/katex.min.js?v=20270101-r2', integrity: 'sha384-VVL6UGC6kQ++b9yjM/rz1o3O3gW50Ikpf0jLI0326AjIL9ZJfO6m1jiuXDMkB5he' },
+    katexCss: { url: 'vendor/katex.min.css?v=20270101-r2', integrity: 'sha384-Se7Zxd1Bn8rBN7OauHpSpPwjW3Whv2867nTAvv3RoPfTC/u3d6bPh4dMe9HpXi7g' },
   };
   let lastProgress = 0;
   function reportProgress(percent, label) {

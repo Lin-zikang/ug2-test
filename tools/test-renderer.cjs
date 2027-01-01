@@ -48,11 +48,12 @@ test('literal placeholders, escapes and standard Markdown survive', () => {
 
 test('untrusted HTML, script URLs and KaTeX trust commands stay inert', () => {
   const div = render('<img src=x onerror="window.bad=1"><script>window.bad=2</script><span style="position:fixed">普通</span>[bad](javascript:alert(1)) $\\href{javascript:alert(1)}{x}$');
-  assert.equal(div.querySelectorAll('script,[onerror],a[href^="javascript:"],span[style="position:fixed"]').length, 0);
+  // Inline style is intentionally allowed again to match the original site; scripts and handlers remain removed.
+  assert.equal(div.querySelectorAll('script,[onerror],a[href^="javascript:"]').length, 0);
   assert.equal(w.bad, undefined);
 });
 
-test('CSS failure yields MathML; KaTeX failure yields plain text', () => {
+test('CSS failure yields MathML; KaTeX failure falls back to the formula image API', () => {
   const mathml = render('$x$', { styled: false });
   assert.ok(mathml.querySelector('math'));
   assert.equal(mathml.querySelector('.katex-html'), null);
@@ -60,8 +61,11 @@ test('CSS failure yields MathML; KaTeX failure yields plain text', () => {
   try {
     w.katex = undefined;
     const div = render('中文 $x$');
-    assert.match(div.textContent, /中文 x/);
-    assert.equal(div.querySelector('img'), null);
+    assert.match(div.textContent, /中文/);
+    const img = div.querySelector('img');
+    assert.ok(img);
+    assert.match(img.getAttribute('src'), /^https:\/\/www\.zhihu\.com\/equation\?tex=/);
+    assert.equal(img.getAttribute('alt'), 'x');
   } finally { w.katex = katex; }
 });
 

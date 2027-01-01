@@ -33,22 +33,51 @@
       if (!tail) return;
       raw += tail[0];
     }
-    return { type: block ? 'ug2MathBlock' : 'ug2MathInline', raw, expression: expression.trim(), display: block };
+    return {
+      type: block ? 'ug2MathBlock' : 'ug2MathInline',
+      raw,
+      expression: expression.trim(),
+      // Display math stays display math even when written mid-sentence (old behavior).
+      display: block || opener === '$$' || opener === '\\[',
+      block
+    };
+  }
+
+  // Legacy fallback kept from the original site: if KaTeX is unavailable or
+  // throws, render the formula through the equation image API.
+  const LATEX_RENDER_API = 'https://www.zhihu.com/equation?tex=';
+
+  function latexApiUrl(expression, display) {
+    const tex = display ? `\\displaystyle ${expression}` : expression;
+    return `${LATEX_RENDER_API}${encodeURIComponent(tex)}`;
+  }
+
+  function renderLatexWithApi(target, item) {
+    target.replaceChildren();
+    target.className = item.display ? 'latex-api-fallback is-display' : 'latex-api-fallback';
+    target.setAttribute('role', 'img');
+    target.setAttribute('aria-label', item.expression);
+    const img = document.createElement('img');
+    img.src = latexApiUrl(item.expression, item.display);
+    img.alt = item.expression;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    target.append(img);
   }
 
   function renderMath(target, item, styled) {
     if (window.katex?.render) {
       try {
         window.katex.render(item.expression, target, {
-          displayMode: item.display, throwOnError: false, strict: 'ignore',
+          displayMode: item.display, throwOnError: true, strict: 'ignore',
           output: styled ? 'htmlAndMathml' : 'mathml', trust: false,
-          maxExpand: 1000, maxSize: 50
+          maxExpand: 1000
         });
         return;
-      } catch (_) { /* Show the original expression without sending it anywhere. */ }
+      } catch (_) { /* Fall back to the original formula image API. */ }
     }
-    target.classList.add('ug2-math-fallback');
-    target.textContent = item.expression;
+    renderLatexWithApi(target, item);
   }
 
   // Editor-only cache retains at most the previous preview's 160 distinct
@@ -72,11 +101,11 @@
     const nextCache = new Map();
     const placeholder = (token) => {
       const index = items.push(token) - 1;
-      const tag = token.display ? 'div' : 'span';
-      return `<${tag} data-ug2-math="${nonce}-${index}"></${tag}>${token.display ? '\n' : ''}`;
+      const tag = token.block ? 'div' : 'span';
+      return `<${tag} data-ug2-math="${nonce}-${index}"></${tag}>${token.block ? '\n' : ''}`;
     };
     const parser = new window.marked.Marked({
-      gfm: true, breaks: false, async: false,
+      gfm: true, breaks: true, async: false,
       extensions: [{
         name: 'ug2MathBlock', level: 'block',
         start: src => {
@@ -99,11 +128,10 @@
     // Clean untrusted Markdown HTML first. Math is then built exclusively by
     // KaTeX's DOM API in newly created elements with trust explicitly disabled.
     const fragment = window.DOMPurify.sanitize(parser.parse(String(source)), {
-      USE_PROFILES: { html: true },
+      USE_PROFILES: { html: true, mathMl: true },
       RETURN_DOM_FRAGMENT: true,
       ADD_ATTR: ['target', 'rel'],
-      FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
-      FORBID_ATTR: ['style']
+      FORBID_TAGS: ['style']
     });
     for (const node of fragment.querySelectorAll('[data-ug2-math]')) {
       const id = node.getAttribute('data-ug2-math');
@@ -112,10 +140,10 @@
       const index = Number(id.slice(nonce.length + 1));
       const item = items[index];
       if (!item || !Number.isInteger(index)) continue;
-      const target = document.createElement(item.display ? 'div' : 'span');
-      target.className = item.display ? 'ug2-math-block' : 'ug2-math-inline';
+      const target = document.createElement(item.block ? 'div' : 'span');
+      target.className = item.block ? 'ug2-math-block' : 'ug2-math-inline';
       const cacheKey = cache && item.expression.length <= 2048
-        ? JSON.stringify([window.katex?.version, styled, item.display, item.expression]) : null;
+        ? JSON.stringify([window.katex?.version, styled, item.display, item.block, item.expression]) : null;
       const hit = cacheKey && (nextCache.get(cacheKey) || previewMath.get(cacheKey));
       if (hit) {
         node.replaceWith(hit.cloneNode(true));

@@ -1,16 +1,16 @@
-﻿const CACHE_NAME = 'ug2-content-center-20270101-r1';
+﻿const CACHE_NAME = 'ug2-content-center-20270101-r2';
 const MAX_AGE = 24 * 60 * 60 * 1000;
 const CORE_ASSETS = [
-  './community.html?v=20270101-r1',
-  './assets/community.css?v=20270101-r1',
-  './assets/markdown-renderer.js?v=20270101-r1',
-  './assets/community.js?v=20270101-r1',
-  './assets/library-loader.js?v=20270101-r1',
+  './community.html?v=20270101-r2',
+  './assets/community.css?v=20270101-r2',
+  './assets/markdown-renderer.js?v=20270101-r2',
+  './assets/community.js?v=20270101-r2',
+  './assets/library-loader.js?v=20270101-r2',
   './logo.svg',
-  './vendor/marked.min.js?v=20270101-r1',
-  './vendor/purify.min.js?v=20270101-r1',
-  './vendor/katex.min.js?v=20270101-r1',
-  './vendor/katex.min.css?v=20270101-r1',
+  './vendor/marked.min.js?v=20270101-r2',
+  './vendor/purify.min.js?v=20270101-r2',
+  './vendor/katex.min.js?v=20270101-r2',
+  './vendor/katex.min.css?v=20270101-r2',
   './vendor/fonts/KaTeX_AMS-Regular.woff2',
   './vendor/fonts/KaTeX_Caligraphic-Bold.woff2',
   './vendor/fonts/KaTeX_Caligraphic-Regular.woff2',
@@ -110,19 +110,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first HTML prevents a stale cached page from pinning old scripts.
-  if (url.origin === self.location.origin && url.pathname.endsWith('/community.html')) {
-    event.respondWith((async () => {
-      try { return await fetchAndCache(new Request(request, { cache: 'no-cache' })); }
-      catch (error) {
-        const cache = await caches.open(CACHE_NAME);
-        const hit = await cache.match(request);
-        if (hit) return hit;
-        throw error;
-      }
-    })());
-    return;
-  }
+  // Cache-first for local assets (including community.html, same as the original SW).
   const isLocalAsset = url.origin === self.location.origin && (
     url.pathname.includes('/vendor/') ||
     url.pathname.includes('/assets/') ||
