@@ -10,7 +10,6 @@
   const SUBMISSION_KEY = 'UG2-v3::a481f5106334d175faad14f1ae202b08d327523169a38bee0054424c3b71647d';
   const PBKDF2_ITERATIONS = 100000;
   const HOME_WORDMARK_URL = 'https://i.imgs.ovh/2026/06/21/1cd907bf4c68be34bca7f75690bd1757.png';
-  const LATEX_RENDER_API = 'https://www.zhihu.com/equation?tex=';
   const PAGE_SIZE = 6;
 
   const state = {
@@ -152,172 +151,13 @@
       .trim();
   }
 
-  function isEscaped(value, index) {
-    let backslashes = 0;
-    for (let i = index - 1; i >= 0 && value[i] === '\\'; i -= 1) backslashes += 1;
-    return backslashes % 2 === 1;
-  }
-
-  function findClosingDelimiter(value, start, delimiter, options = {}) {
-    for (let index = start; index < value.length; index += 1) {
-      if (options.singleLine && /[\r\n]/.test(value[index])) return -1;
-      if (value.startsWith(delimiter, index) && !isEscaped(value, index)) return index;
+  function renderMarkdown(source = '', cache = false) {
+    if (!state.librariesReady) {
+      const pre = document.createElement('pre');
+      pre.textContent = source || 'Markdown 渲染库正在加载…';
+      return pre;
     }
-    return -1;
-  }
-
-  function isFenceStart(value, index) {
-    const marker = value[index];
-    if (marker !== '`' && marker !== '~') return null;
-    let lineStart = index - 1;
-    while (lineStart >= 0 && value[lineStart] !== '\n' && value[lineStart] !== '\r') lineStart -= 1;
-    const prefix = value.slice(lineStart + 1, index);
-    if (!/^\s*$/.test(prefix)) return null;
-    let length = 0;
-    while (value[index + length] === marker) length += 1;
-    return length >= 3 ? { marker, length } : null;
-  }
-
-  function findFenceEnd(value, start, marker, length) {
-    const fence = marker.repeat(length);
-    let index = start;
-    while (index < value.length) {
-      const lineEnd = value.indexOf('\n', index);
-      const end = lineEnd === -1 ? value.length : lineEnd;
-      const line = value.slice(index, end);
-      if (line.trimStart().startsWith(fence)) return lineEnd === -1 ? end : lineEnd + 1;
-      if (lineEnd === -1) return value.length;
-      index = lineEnd + 1;
-    }
-    return value.length;
-  }
-
-  function protectMathSegments(source = '') {
-    const value = String(source);
-    const tokens = [];
-    const makeToken = (display, expression) => {
-      const id = `UG2MATHTOKEN${tokens.length}END`;
-      tokens.push({ id, display, expression: expression.trim() });
-      return id;
-    };
-
-    let protectedSource = '';
-    let index = 0;
-    while (index < value.length) {
-      const fence = isFenceStart(value, index);
-      if (fence) {
-        const close = findFenceEnd(value, index + fence.length, fence.marker, fence.length);
-        protectedSource += value.slice(index, close);
-        index = close;
-        continue;
-      }
-
-      if (value[index] === '`') {
-        let length = 0;
-        while (value[index + length] === '`') length += 1;
-        const marker = '`'.repeat(length);
-        const close = value.indexOf(marker, index + length);
-        if (close !== -1) {
-          protectedSource += value.slice(index, close + length);
-          index = close + length;
-          continue;
-        }
-      }
-
-      if (value.startsWith('$$', index) && !isEscaped(value, index)) {
-        const close = findClosingDelimiter(value, index + 2, '$$');
-        if (close !== -1) {
-          const expression = value.slice(index + 2, close);
-          protectedSource += expression.trim() ? makeToken(true, expression) : value.slice(index, close + 2);
-          index = close + 2;
-          continue;
-        }
-      }
-
-      if (value.startsWith('\\[', index) && !isEscaped(value, index)) {
-        const close = findClosingDelimiter(value, index + 2, '\\]');
-        if (close !== -1) {
-          const expression = value.slice(index + 2, close);
-          protectedSource += expression.trim() ? makeToken(true, expression) : value.slice(index, close + 2);
-          index = close + 2;
-          continue;
-        }
-      }
-
-      if (value.startsWith('\\(', index) && !isEscaped(value, index)) {
-        const close = findClosingDelimiter(value, index + 2, '\\)', { singleLine: true });
-        if (close !== -1) {
-          const expression = value.slice(index + 2, close);
-          protectedSource += expression.trim() ? makeToken(false, expression) : value.slice(index, close + 2);
-          index = close + 2;
-          continue;
-        }
-      }
-
-      if (value[index] === '$' && value[index + 1] !== '$' && !isEscaped(value, index)) {
-        const next = value[index + 1] || '';
-        if (next && !/\s/.test(next)) {
-          const close = findClosingDelimiter(value, index + 1, '$', { singleLine: true });
-          if (close !== -1 && value[close + 1] !== '$') {
-            const expression = value.slice(index + 1, close);
-            const beforeClose = value[close - 1] || '';
-            if (expression.trim() && !/\s/.test(beforeClose)) {
-              protectedSource += makeToken(false, expression);
-              index = close + 1;
-              continue;
-            }
-          }
-        }
-      }
-
-      protectedSource += value[index];
-      index += 1;
-    }
-
-    return { protectedSource, tokens };
-  }
-
-  function latexApiUrl(expression, display) {
-    const tex = display ? `\\displaystyle ${expression}` : expression;
-    return `${LATEX_RENDER_API}${encodeURIComponent(tex)}`;
-  }
-
-  function renderLatexWithApi(item) {
-    const escaped = escapeHtml(item.expression);
-    const src = escapeHtml(latexApiUrl(item.expression, item.display));
-    return `<span class="latex-api-fallback${item.display ? ' is-display' : ''}" role="img" aria-label="${escaped}"><img src="${src}" alt="${escaped}" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>`;
-  }
-
-  function renderMath(item) {
-    if (window.katex?.renderToString) {
-      try {
-        return window.katex.renderToString(item.expression, {
-          displayMode: item.display,
-          throwOnError: true,
-          strict: 'ignore',
-          output: 'htmlAndMathml'
-        });
-      } catch (error) {
-        console.warn('KaTeX 渲染失败，已切换至国内公式渲染 API。', error);
-      }
-    }
-    return renderLatexWithApi(item);
-  }
-
-  function renderMarkdown(source = '') {
-    if (!state.librariesReady) return '<p>Markdown 渲染库正在加载…</p>';
-    const { protectedSource, tokens } = protectMathSegments(source);
-
-    let html = window.marked.parse(protectedSource, { gfm: true, breaks: true, mangle: false, headerIds: false });
-
-    for (const item of tokens) {
-      html = html.split(item.id).join(renderMath(item));
-    }
-
-    return window.DOMPurify.sanitize(html, {
-      USE_PROFILES: { html: true, mathMl: true },
-      ADD_ATTR: ['target', 'rel']
-    });
+    return window.UG2Markdown.render(source, { styled: state.mathStyled, cache });
   }
 
   function arrayToBase64(bytes) {
@@ -827,12 +667,14 @@
           <span>创作时间：${escapeHtml(item.date || '')}</span>
         </div>
       </header>
-      <div class="markdown-body">${renderMarkdown(item.markdown || '')}</div>
+      <div class="markdown-body"></div>
       <footer class="paper-signature">
         <a class="paper-wordmark-link" href="index.html" aria-label="返回小学二年级联合会首页">
           <img class="paper-wordmark" src="${HOME_WORDMARK_URL}" alt="小学二年级联合会横向文字标识" />
         </a>
       </footer>`;
+
+    article.querySelector('.markdown-body').replaceChildren(renderMarkdown(item.markdown || ''));
 
     if (options.tools?.length) {
       const tools = document.createElement('div');
@@ -903,7 +745,7 @@
       }];
 
       if (source === 'local') {
-        tools.push({ label: '下载加密 .txt', action: () => downloadEncrypted(item) });
+        tools.push({ label: '下载封装 .txt', action: () => downloadEncrypted(item) });
         tools.push({
           label: '删除本项',
           danger: true,
@@ -973,9 +815,11 @@
 
   function updatePreview() {
     const markdown = els.markdownInput.value;
-    els.previewContent.innerHTML = renderMarkdown(markdown || '*开始输入后，这里会实时显示渲染效果。*');
+    els.previewContent.replaceChildren(renderMarkdown(markdown || '*开始输入后，这里会实时显示渲染效果。*', true));
     els.wordCount.textContent = `${markdown.replace(/\s/g, '').length} 字`;
   }
+
+  const updatePreviewDebounced = debounce(updatePreview, 150);
 
   function saveDraft() {
     const draft = {
@@ -1104,7 +948,10 @@
       if (event.key === 'Escape' && !els.finishDialog.hidden) closeFinishDialog();
     });
     [els.draftTitle, els.draftType, els.draftSummary, els.markdownInput].forEach((input) => input.addEventListener('input', () => {
-      updatePreview();
+      if (input === els.markdownInput) {
+        els.wordCount.textContent = `${input.value.replace(/\s/g, '').length} 字`;
+        updatePreviewDebounced();
+      }
       saveDraftDebounced();
     }));
     els.draftType.addEventListener('change', saveDraftDebounced);
@@ -1118,9 +965,10 @@
     loadDraft();
     updateLibraryProgress(window.UG2LibraryStatus);
     try {
-      await window.UG2LibrariesReady;
+      const libraries = await window.UG2LibrariesReady;
+      state.mathStyled = libraries.katexCss;
       state.librariesReady = true;
-      els.libraryState.textContent = 'Markdown · LaTeX 已就绪';
+      els.libraryState.textContent = libraries.katex ? 'Markdown · LaTeX 已就绪' : 'Markdown 已就绪 · 公式原文模式';
       els.libraryState.style.setProperty('--library-progress', '100%');
       document.documentElement.style.setProperty('--library-progress-page', '100%');
       els.libraryState.classList.add('ready');

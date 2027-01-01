@@ -167,9 +167,10 @@ input:focus, select:focus, textarea:focus { border-color: rgba(39,87,212,.42); b
 .markdown-body img { margin: 18px auto; border-radius: 16px; box-shadow: var(--soft-shadow); }
 .markdown-body hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3em 0; }
-.latex-api-fallback { display: inline-flex; align-items: center; max-width: 100%; vertical-align: middle; }
-.latex-api-fallback.is-display { display: flex; justify-content: center; overflow-x: auto; overflow-y: hidden; margin: 1em 0; padding: .3em 0; }
-.markdown-body .latex-api-fallback img { display: block; max-width: 100%; height: auto; margin: 0; border-radius: 0; box-shadow: none; background: transparent; }
+/* KaTeX display math remains outside Markdown paragraph elements. */
+.ug2-math-block { margin: 1em 0; overflow-x: auto; }
+.ug2-math-fallback { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-family: monospace; }
+.ug2-math-block.ug2-math-fallback { text-align: center; }
 .dialog-backdrop { position: fixed; z-index: 100; inset: 0; padding: 20px; display: grid; place-items: center; background: rgba(17,29,61,.32); backdrop-filter: blur(10px); }
 .dialog-backdrop[hidden] { display: none; }
 .dialog-card { position: relative; width: min(100%, 480px); padding: 28px; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px rgba(17,29,61,.25); }

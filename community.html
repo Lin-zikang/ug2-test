@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self'" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f9ff" />
   <meta name="description" content="小学二年级联合会官方文章、帖子与 Markdown 发布工具。" />
@@ -11,8 +13,8 @@
   <link rel="apple-touch-icon" href="favicon-48x48.png" sizes="48x48" />
   <meta name="msapplication-TileImage" content="favicon-48x48.png" />
   <!--[if IE]><link rel="shortcut icon" href="favicon.ico" type="image/x-icon" /><![endif]-->
-  <link rel="stylesheet" href="assets/community.css?v=20260919-r7" />
-  <script src="assets/library-loader.js?v=20260919-r3" charset="UTF-8"></script>
+  <link rel="stylesheet" href="assets/community.css?v=20270101-r1" integrity="sha384-9pK5UCD+NENl/bro0R38a5wRKdG6SgrtTYftnOh7fZ6PlbInYa7QG02l0kR2tz5p" crossorigin="anonymous" />
+  <script src="assets/library-loader.js?v=20270101-r1" integrity="sha384-9AZOoUIDSBNoiKNK8OlX+ntZobU9FG4HrkdveLs3eMzFhSxUsKG9QuFJfawKi7bp" crossorigin="anonymous" charset="UTF-8"></script>
 </head>
 <body>
   <div class="page-glow page-glow-a"></div>
@@ -39,7 +41,7 @@
       <div>
         <span class="eyebrow">OFFICIAL · UNITED GRADE-2</span>
         <h1>文章、帖子与<span>你的创作</span></h1>
-        <p>浏览官方发布，或在浏览器中实时书写 Markdown。支持 LaTeX 公式、本地草稿缓存、加密文本下载与本地成稿管理。</p>
+        <p>浏览官方发布，或在浏览器中实时书写 Markdown。支持 LaTeX 公式、本地草稿缓存、封装文本下载与本地成稿管理。</p>
       </div>
       <div class="intro-logo" aria-hidden="true"><img src="logo.svg" alt="小学二年级联合会会标" /></div>
     </section>
@@ -169,7 +171,7 @@
         <div class="review-icon">✉</div>
         <div>
           <strong>提交审核</strong>
-          <p>请将下载得到的加密 .txt 文件发送至 <a href="mailto:united-grade2@qq.com">united-grade2@qq.com</a> 进行审核。</p>
+          <p>请将下载得到的封装 .txt 文件发送至 <a href="mailto:united-grade2@qq.com">united-grade2@qq.com</a> 进行审核。此文件格式不提供保密或作者身份认证。</p>
         </div>
       </div>
     </section>
@@ -185,12 +187,12 @@
       <button class="dialog-close" type="button" data-close-dialog aria-label="关闭">×</button>
       <span class="panel-kicker">COMPLETE</span>
       <h2 id="finishDialogTitle">完成本次创作</h2>
-      <p>请输入创作者名称。标题、摘要、名称、类型与正文会写入加密文件内部；创作日期不写入加密文件，仅保存在本地成稿，并在发布清单中按 title、name、data 登记；保存后内容将进入本地成稿，不可修改。</p>
+      <p>请输入创作者名称。标题、摘要、名称、类型与正文会写入封装文件内部；创作日期不写入封装文件，仅保存在本地成稿，并在发布清单中按 title、name、data 登记；保存后内容将进入本地成稿，不可修改。</p>
       <label class="field-label">
         <span>创作者名称</span>
         <input id="creatorName" maxlength="60" placeholder="请输入名称" autocomplete="name" />
       </label>
-      <label class="check-row"><input type="checkbox" id="downloadOnFinish" checked /> <span>完成后立即下载加密 .txt 文件</span></label>
+      <label class="check-row"><input type="checkbox" id="downloadOnFinish" checked /> <span>完成后立即下载封装 .txt 文件</span></label>
       <button class="primary-button full-button" id="confirmFinish" type="button">确认完成</button>
     </div>
   </div>
@@ -204,6 +206,7 @@
     </div>
   </footer>
 
-  <script src="assets/community.js?v=v3" charset="UTF-8" defer></script>
+  <script src="assets/markdown-renderer.js?v=20270101-r1" integrity="sha384-ksPA6nlGzYKPRLFcF1kz+LD+2Ozo0O2MBnuWwBnFKNul7TUgIjcP4jAS8L3F/C7o" crossorigin="anonymous" charset="UTF-8" defer></script>
+  <script src="assets/community.js?v=20270101-r1" integrity="sha384-4QDyS8c1n8YtwZpLLnuupD0dS3AhPJtsEBkyNZXKo89qBzui3yqhiOKBv7o2zGlv" crossorigin="anonymous" charset="UTF-8" defer></script>
 </body>
 </html>

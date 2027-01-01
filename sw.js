@@ -1,15 +1,16 @@
-﻿const CACHE_NAME = 'ug2-content-center-v3';
+﻿const CACHE_NAME = 'ug2-content-center-20270101-r1';
 const MAX_AGE = 24 * 60 * 60 * 1000;
 const CORE_ASSETS = [
-  './community.html?v=v3',
-  './assets/community.css?v=20260919-r6',
-  './assets/community.js?v=v3',
-  './assets/library-loader.js?v=20260919-r3',
+  './community.html?v=20270101-r1',
+  './assets/community.css?v=20270101-r1',
+  './assets/markdown-renderer.js?v=20270101-r1',
+  './assets/community.js?v=20270101-r1',
+  './assets/library-loader.js?v=20270101-r1',
   './logo.svg',
-  './vendor/marked.min.js',
-  './vendor/purify.min.js',
-  './vendor/katex.min.js',
-  './vendor/katex.min.css',
+  './vendor/marked.min.js?v=20270101-r1',
+  './vendor/purify.min.js?v=20270101-r1',
+  './vendor/katex.min.js?v=20270101-r1',
+  './vendor/katex.min.css?v=20270101-r1',
   './vendor/fonts/KaTeX_AMS-Regular.woff2',
   './vendor/fonts/KaTeX_Caligraphic-Bold.woff2',
   './vendor/fonts/KaTeX_Caligraphic-Regular.woff2',
@@ -50,7 +51,7 @@ async function writeTimestamp(cache, url) {
 async function fetchAndCache(request) {
   const cache = await caches.open(CACHE_NAME);
   const response = await fetch(request);
-  if (response && (response.ok || response.type === 'opaque')) {
+  if (response && (response.ok)) {
     await cache.put(request, response.clone());
     await writeTimestamp(cache, request.url);
   }
@@ -109,14 +110,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isLibrary = ['cdn.bootcdn.net', 'cdn.staticfile.net', 's4.zstatic.net', 'cdnjs.snrat.com'].includes(url.hostname);
+  // Network-first HTML prevents a stale cached page from pinning old scripts.
+  if (url.origin === self.location.origin && url.pathname.endsWith('/community.html')) {
+    event.respondWith((async () => {
+      try { return await fetchAndCache(new Request(request, { cache: 'no-cache' })); }
+      catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        const hit = await cache.match(request);
+        if (hit) return hit;
+        throw error;
+      }
+    })());
+    return;
+  }
   const isLocalAsset = url.origin === self.location.origin && (
     url.pathname.includes('/vendor/') ||
     url.pathname.includes('/assets/') ||
     url.pathname.endsWith('/community.html') ||
     url.pathname.endsWith('/logo.svg')
   );
-  if (isLibrary || isLocalAsset) {
+  if (isLocalAsset) {
     event.respondWith(cacheWithMaxAge(request));
   }
 });
